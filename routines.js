@@ -32,7 +32,7 @@ const R = {
     src:{by:'@mrvijayfitnesss', url:IG('DcXlNUXpejo'), lbl:'Mornings… instant energy'},
     moves:[
       ['March with arm swing',40,'march','Lift the knees, swing the arms. Keep a pace where you could still talk.'],
-      ['Squat to reach',40,'squatReach','Sit back into a squat, then stand and reach high.'],
+      ['Half squat to reach',40,'halfSquatReach','Sit back a little, then stand and reach high. Keep it shallow and breathe out as you rise.'],
       ['Knee to opposite elbow',40,'fCrunch','Hands by your head. Bring one knee up toward the opposite elbow.'],
       ['Overhead arm swings',40,'armSwing','Swing both arms up and down loosely. Breathe freely.']]},
 
@@ -73,7 +73,7 @@ const R = {
     moves:[
       ['Chair to toe stand',45,'chairToToe','Stand up from the chair, rise onto the toes, sit back down with control.'],
       ['T-spine opener',50,'tspine','On all fours, sweep one arm under, then open it up to the ceiling.',SIDES],
-      ['World’s greatest stretch',60,'wgs','From a lunge, place a hand down and reach the other arm up.',SIDES],
+      ['Low lunge, upright',60,'lungeStretch','Back knee down on a cushion, chest tall, hands on the front knee.',SIDES],
       ['Kneel to tall kneel',40,'kneelUp','A simpler version of the 90/90 knee stand: from sitting on the heels, rise to a tall kneel. Use a cushion under the knees.'],
       ['Bridge marching',45,'bridgeMarch','Hold a bridge and lift one foot at a time without letting the hips drop.']]},
 
@@ -140,7 +140,7 @@ const R = {
       ['Standing cat-cow',40,'standCatCow','Hands on thighs. Round, then gently arch the back.'],
       ['Hip circles',40,'fHips','Hands on hips, slow circles. Change direction halfway.'],
       ['Side bends',40,'fBend','Reach up and over. Keep both feet grounded.'],
-      ['Squat hold',40,'squatHold','Sink down, hold, and rise slowly.'],
+      ['Chair squats',40,'slowStand','Touch the chair lightly and stand tall again. Breathe out as you rise.'],
       ['Calf raises',30,'calfRaise','Up onto the toes, pause, lower.'],
       ['Chest opener',30,'armsBack','Hands back, chest lifts. Breathe in deeply.'],
       ['Shake it out',30,'fShake','Let the arms and shoulders go loose.']]},
@@ -153,7 +153,7 @@ const R = {
       ['Thread the needle',50,'needle','Slide one arm under the body and rest the shoulder down.',SIDES],
       ['Knee to chest',40,'singleHug','Hug one knee, keep the other leg long.',SIDES],
       ['Standing twist',40,'fTwist','Let the arms swing loosely as you turn from side to side.'],
-      ['Child’s pose',40,'child','Breathe into the lower back.'],
+      ['Child’s pose, head up',40,'childUp','Sit back toward the heels with forearms on a pillow stack, head resting on your hands, not on the floor.'],
       ['Bridge',40,'bridgeLift','Roll up slowly, then lower slowly.']]},
 
   hips:{t:'Hip openers', cat:'Neck, shoulders & hips',
@@ -163,7 +163,7 @@ const R = {
       ['Low lunge stretch',60,'lungeStretch','Sink the hips forward until you feel the front of the hip open.',SIDES],
       ['Butterfly',60,'fButterfly','Soles together, let the knees fall open. Gentle flutter.'],
       ['Figure-4 stretch',60,'figure4','Ankle over the opposite knee. Draw the legs in gently.',SIDES],
-      ['Wide child’s pose',60,'child','Knees wide, sit back, breathe.'],
+      ['Child’s pose, head up',60,'childUp','Knees wide, sit back onto pillows, forearms down, head resting on your hands.'],
       ['Knee hug and rock',30,'kneeRock','Massage the lower back.']],
     note:'Weekdays: 1 round. On Sunday, repeat the routine up to 3 times.'},
 
@@ -206,7 +206,7 @@ const R = {
       ['Calf raises',40,'calfRaise','The calves pump blood back to the heart.'],
       ['High-knee march',45,'highKnees','Brisk but comfortable.'],
       ['Wall push-ups',40,'wallPush','Steady rhythm. Never hold your breath.'],
-      ['Hip hinge',40,'hinge','Push the hips back with a flat back, then stand tall.'],
+      ['Step-touch',40,'fStep','Step side to side, arms open and close.'],
       ['Slow march',30,'march','Cool down.']],
     note:'Bonus: a few minutes of marching after meals also helps blood sugar.'},
 
@@ -239,8 +239,8 @@ const R = {
     moves:[
       ['Head turns, eyes on thumb',30,'fVorSlow','Hold your thumb at arm’s length. Keep the nail sharp while turning the head side to side.'],
       ['Rest',15,'standBreathe','Blink and relax the eyes.'],
-      ['Faster head turns',30,'fVor','A little faster, only as fast as the thumb stays in focus.'],
-      ['Up-down nods, eyes on thumb',30,'nod','Nod gently up and down, eyes fixed on the thumb.'],
+      ['Head turns, steady pace',30,'fVorSlow','Same slow, smooth pace. Only as fast as the thumb stays sharp.'],
+      ['Eyes on thumb, slow again',30,'fVorSlow','Back to the slow pace. Keep the head level; don’t tip it back.'],
       ['Rest',15,'standBreathe','Done. Sit down if you feel dizzy.']],
     note:'Do this sitting down if you are prone to dizziness. Go slower, not faster.'},
 
@@ -254,19 +254,62 @@ const R = {
       ['Chest opener',45,'armsBack','Hands back, chest lifts, chin level.'],
       ['Doorway chest stretch',60,'doorway','Gentle. Breathe into the front of the chest.',SIDES],
       ['Standing cat-cow',45,'standCatCow','Hands on thighs, round and arch.'],
-      ['Child’s pose',60,'child','Let the forehead rest. Breathe into the back.'],
-      ['Rest with 4-6 breathing',90,'rest','Lie still. In for 4, out for 6.']],
+      ['Child’s pose, head up',60,'childUp','Forearms on a pillow stack, head resting on your hands. Breathe into the back.'],
+      ['Rest, head raised',90,'restUp','Lie back on a wedge or pillows. In for 4, out for 6.']],
     note:'This is for muscle tension only. Chest pain with breathlessness, sweating, or pain spreading to the arm or jaw needs emergency help right away.'},
 
   stress:{t:'Daily wind-down', cat:'Calm & stress',
     why:'Simple moves and slow breathing that relax the muscles and calm the nervous system before sleep.',
     src:{by:'@dr_sulman_feroz', url:IG('DdFtw0FAZSZ'), lbl:'Daily stress reliever routine'},
     moves:[
-      ['Child’s pose',45,'child','Arms long or by the sides.'],
+      ['Child’s pose, head up',45,'childUp','Forearms on pillows, head on your hands, not on the floor.'],
       ['Slow cat-cow',45,'catCow','Move with the breath, slower than usual.'],
       ['Knee hug',30,'kneeRock','Rock gently.'],
-      ['Legs up the wall',60,'legsUp','Hips near a wall, legs resting up it. Very calming.'],
-      ['4-6 breathing',60,'rest','In for 4, out for 6. Lights low after this.']]},
+      ['Legs up the wall, supported',60,'legsUp','Pillow or wedge under the upper back and head, hips flat on the floor (not raised). Legs rest up the wall.'],
+      ['4-6 breathing, head raised',60,'restUp','On a wedge or pillows. In for 4, out for 6.']]},
+
+  yogaGentle:{t:'Gentle yoga flow', cat:'Mobility & yoga', gentle:true,
+    why:'Yoga that keeps your head above your heart and puts no pressure on the stomach: standing, kneeling and lying poses with slow breathing.',
+    moves:[
+      ['Tadasana with breath',45,'mountain','Breathe in, arms up. Breathe out, arms down.'],
+      ['Cat-cow',60,'catCow','Round on the out-breath, gently arch on the in-breath. Keep it small if the neck complains.'],
+      ['Bird dog',50,'birdDog','Reach the opposite arm and leg long. Breathe out as you reach.'],
+      ['Child’s pose, head up',45,'childUp','Sit back onto a pillow stack, forearms down, head resting on your hands.'],
+      ['Low lunge, upright',60,'lungeStretch','Back knee on a cushion, chest tall.',SIDES],
+      ['Bridge',45,'bridgeHold','Lift the hips and keep breathing.'],
+      ['Knee hug',30,'kneeRock','Rock gently.'],
+      ['Rest, head raised',60,'restUp','On a wedge or pillows. In for 4, out for 6.']]},
+
+  strengthGentle:{t:'Gentle strength', cat:'Strength', gentle:true,
+    why:'Strength without strain: wall and chair versions that never need a breath-hold or pressure on the belly.',
+    moves:[
+      ['Chair squats',45,'slowStand','Touch the chair lightly, stand tall. Breathe out as you stand.'],
+      ['Wall push-ups',40,'wallPush','Body in one line. Breathe out as you push.'],
+      ['Wall plank',30,'wallPlank','Hands on the wall, body straight, breathe normally the whole time.'],
+      ['Bird dog',40,'birdDog','Slow and steady.'],
+      ['Bridge',40,'bridgeLift','Roll up and down slowly.'],
+      ['Calf raises',30,'calfRaise','Hold the chair for balance.']]},
+
+  men40g:{t:'Over-40 yoga, gentle', cat:'Mobility & yoga', gentle:true,
+    why:'Back, hip and pelvic strength with calm breathing, using only upright, kneeling and lying poses.',
+    moves:[
+      ['Setu Bandhasana (bridge)',45,'bridgeHold','Strengthens the buttocks, back and pelvic floor. Keep breathing.'],
+      ['Vajrasana with breath',45,'P:kneelSit','Sit on the heels (a cushion helps). Long, slow breaths.'],
+      ['Marjaryasana (cat-cow)',60,'catCow','Move with the breath.'],
+      ['Bird dog',40,'birdDog','Opposite arm and leg, slow.'],
+      ['Baddha Konasana (butterfly)',45,'fButterfly','Sit tall, soles together, gentle flutter.'],
+      ['Pawanmuktasana (knee hug)',40,'kneeRock','Releases the lower back.'],
+      ['Rest, head raised',45,'restUp','On a wedge or pillows.']]},
+
+  resetStand:{t:'Standing reset', cat:'Mobility & yoga', gentle:true,
+    why:'Loosens the spine, hips and shoulders entirely on your feet, with the head always up.',
+    moves:[
+      ['Standing cat-cow',45,'standCatCow','Hands on thighs. Round, then gently arch.'],
+      ['Hip circles',40,'fHips','Slow circles. Change direction halfway.'],
+      ['Side bends',40,'fBend','Reach up and over, feet grounded.'],
+      ['Low lunge, upright',60,'lungeStretch','Back knee on a cushion, chest tall.',SIDES],
+      ['Chest opener',30,'armsBack','Hands back, chest lifts, chin level.'],
+      ['Calf raises',30,'calfRaise','Hold a chair.']]},
 
   legs:{t:'Strong legs minute', cat:'Strength',
     why:'One minute for the thighs, hips and calves. Three times a day builds the strength and balance that protect the knees.',

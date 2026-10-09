@@ -3,7 +3,7 @@ const RT = window.ROUTINES;
 
 /* ---------- The week (index = JS getDay: 0 Sun … 6 Sat) ---------- */
 const W = (x)=>({w:x}); const L1={legs:0}, L3={legs:2};
-const PLAN = [
+const PLAN_FULL = [
   {name:'Sunday', theme:'Gentle reset & lymph care',
    am:['bed',W('walk'),'lymph','five','yoga10',L1,W('pran')],
    pm:[L3,'hips','neckA','stress',{v:'dizzyInfo',opt:true}],
@@ -40,13 +40,70 @@ const PLAN = [
    amNote:'More time today: Surya Namaskar step by step, then upper body and energy.',
    pmNote:'Yoga reset, hips and spine, and the chest release.'}
 ];
+/* Gentle mode (default): no head-down poses, no belly-pressure poses, no deep squats or high-effort rounds.
+   Walk and pranayama move to the evening. */
+const PLAN_GENTLE = [
+  {name:'Sunday', theme:'Gentle reset & lymph care',
+   am:['bed','lymph','five','yogaGentle',L1],
+   pm:[W('walkPm'),L3,'hips','neckA','stress',W('pranPm'),{v:'dizzyInfo',opt:true}],
+   amNote:'A relaxed start: lymph flow, the longevity five and the gentle yoga flow.',
+   pmNote:'Walk first, then hip openers, neck release and wind-down.'},
+  {name:'Monday', theme:'Wake-up energy & upper body',
+   am:['bed','energy','upper',L1,'vor'],
+   pm:[W('walkPm'),L3,'neckA','hips','stress',W('pranPm')],
+   amNote:'Two short energisers and the VOR drill.',
+   pmNote:'Walk, undo the day’s desk posture, open the hips, then switch off.'},
+  {name:'Tuesday', theme:'Heart, circulation & balance',
+   am:['bed','dizzy','five','heart','bp',L1],
+   pm:[W('walkPm'),L3,'neckB','men40g','chest',W('pranPm')],
+   amNote:'Steady standing first, then balance work and two heart-health routines.',
+   pmNote:'Walk, posture, gentle over-40 yoga, ending with the chest release.'},
+  {name:'Wednesday', theme:'Gentle yoga & lymph care',
+   am:['bed','yogaGentle','lymph',L1],
+   pm:[W('walkPm'),L3,'hipspine','neckA','stress',W('pranPm')],
+   amNote:'Mid-week lymph day: the gentle yoga flow, then lymph moves.',
+   pmNote:'Walk, hips and spine, neck release, wind-down.'},
+  {name:'Thursday', theme:'Gentle strength',
+   am:['bed','strengthGentle','upper',L1,'vor'],
+   pm:[W('walkPm'),L3,'resetStand','hips','chest',W('pranPm')],
+   amNote:'Wall and chair strength. Stop at 80%, never hold your breath.',
+   pmNote:'Walk, a standing reset, hip openers and the chest release.'},
+  {name:'Friday', theme:'Circulation & balance',
+   am:['bed','dizzy','seven','upper','bp',L1],
+   pm:[W('walkPm'),L3,'neckB','men40g','stress',W('pranPm')],
+   amNote:'Light, rhythmic circulation work. Nothing heavy.',
+   pmNote:'Walk, posture and gentle over-40 yoga, then wind-down.'},
+  {name:'Saturday', theme:'Gentle full body',
+   am:['bed','yogaGentle','upper','energy',L1,'vor'],
+   pm:[W('walkPm'),L3,'resetStand','hipspine','chest',W('pranPm')],
+   amNote:'The gentle yoga flow, then upper body and energy.',
+   pmNote:'Walk, a standing reset, hips and spine, and the chest release.'}
+];
+/* Routines paused in gentle mode, and why (shown on their cards) */
+const PAUSED = {
+  yoga10:'Includes head-down poses (forward fold, downward dog) and cobra.',
+  pose12:'Surya Namaskar includes head-down poses and cobra.',
+  six:'Includes downward dog, cobra, a deep squat and puppy pose.',
+  men40:'Includes cobra, locust, a deep squat and a forward bend. Use “Over-40 yoga, gentle”.',
+  four:'Deep squats and lunges are paused for now. Use “Gentle strength”.',
+  target:'Floor plank and fast circuits are paused for now. Use “Gentle strength”.',
+  no2:'Fast, high-effort rounds are paused for now.'
+};
+/* Routines whose video shows deeper versions than the gentle animated guide */
+const GENTLER_THAN_VIDEO = ['energy','five','seven','bp','vor','hips','chest','stress'];
 const YOURS = {
   walk:{t:'Your 30-minute walk',m:30,
     why:'Drink a glass of water first. Walking before the exercises warms the muscles, so the stretches go deeper and feel safer.',
     cues:['Brisk enough to breathe a little harder, easy enough to talk.','Walking later in the day instead? Just tick this and carry on.']},
   pran:{t:'Your pranayama',m:10,
     why:'This fits best last: the body is warm and settled after movement, so the breath slows down more easily. Traditionally, asana comes before pranayama.',
-    cues:['Sit tall on a chair or cushion.','Your usual practice. End with a minute of quiet sitting.']}
+    cues:['Sit tall on a chair or cushion.','Your usual practice. End with a minute of quiet sitting.']},
+  walkPm:{t:'Your evening walk',m:15,
+    why:'A paced walk on flat ground: 15 minutes for now, building toward 20–30 only when it feels easy. Before dinner, or 15–30 minutes after a light one.',
+    cues:['Easy enough to talk the whole way. Slow down if breathing gets hard.','Shoulders back, chin level, water with you.']},
+  pranPm:{t:'Your pranayama',m:10,
+    why:'After the evening routines, when the body is warm and settled. Finish before dinner.',
+    cues:['Sit tall, slow breaths with a longer exhale.','No breath-holding (kumbhaka) and no fast kapalbhati for now.']}
 };
 
 /* ---------- State ---------- */
@@ -55,6 +112,8 @@ const store = {
   set(k,v){try{localStorage.setItem('dm:'+k,JSON.stringify(v))}catch(e){}}
 };
 const now=new Date(), todayIdx=now.getDay(), WEEK_ORDER=[1,2,3,4,5,6,0];
+let gentle=store.get('gentle',true);
+const plan=()=>gentle?PLAN_GENTLE:PLAN_FULL;
 let state={day:todayIdx, sess:now.getHours()<15?'am':'pm', tab:'today'};
 function dateFor(dayIdx){ const d=new Date(now); d.setDate(d.getDate()+((dayIdx+6)%7)-((todayIdx+6)%7));
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
@@ -74,7 +133,7 @@ function resolve(s){
   if('legs' in s) return {kind:'routine',key:'legs',r:RT.legs,legSlot:s.legs};
   return {kind:'routine',key:s.v,r:RT[s.v],opt:s.opt};
 }
-const steps=(day,sess)=>PLAN[day][sess].map(resolve);
+const steps=(day,sess)=>plan()[day][sess].map(resolve);
 const total=list=>list.filter(s=>!s.opt).reduce((a,s)=>a+s.r.m,0);
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.max(0,Math.ceil(s%60))).padStart(2,'0')}`.replace(/:60$/,':59');
 const secs=d=>d>=60?`${Math.round(d/60*10)/10} min`.replace('.0',''):`${d} s`;
@@ -94,6 +153,7 @@ function videoHTML(r){
 }
 const openVid=new Set();
 function credit(r){
+  if(!r.src) return `<div class="credit">Gentle routine made for this app.</div>`;
   if(r.src.removed) return `<div class="credit">Your saved “${esc(r.src.lbl)}” reel has been removed from Instagram, so this routine uses the animated guide.</div>`;
   return `<div class="credit">Video: ${esc(r.src.by)} · your note: “${esc(r.src.lbl)}”. The animated guide and tips are extras made for this app.</div>`;
 }
@@ -224,15 +284,15 @@ class Player{
 /* ---------- Header ---------- */
 function renderHeader(){
   document.body.classList.toggle('evening',state.sess==='pm');
-  document.getElementById('dayTitle').textContent = state.tab==='today' ? PLAN[state.day].name : {week:'This week',library:'All routines',guide:'Guide'}[state.tab];
+  document.getElementById('dayTitle').textContent = state.tab==='today' ? plan()[state.day].name : {week:'This week',library:'All routines',guide:'Guide'}[state.tab];
   const d=new Date(dateFor(state.day)+'T12:00:00');
   document.getElementById('dateLabel').textContent = state.tab==='today' ? d.toLocaleDateString(undefined,{day:'numeric',month:'short'}) : '';
   const days=document.getElementById('days');
   document.querySelector('.seg').hidden = days.hidden = state.tab!=='today';
   days.innerHTML = WEEK_ORDER.map(i=>{
     const full=sess=>{const dn=getDone(i,sess);return steps(i,sess).every((s,j)=>s.opt||dn[j]);};
-    return `<button data-day="${i}" aria-pressed="${i===state.day}" aria-label="${PLAN[i].name}">
-      <span class="today-mark">${i===todayIdx?'today':''}</span><b>${PLAN[i].name.slice(0,2)}</b>
+    return `<button data-day="${i}" aria-pressed="${i===state.day}" aria-label="${plan()[i].name}">
+      <span class="today-mark">${i===todayIdx?'today':''}</span><b>${plan()[i].name.slice(0,2)}</b>
       <span class="dots"><i class="${full('am')?'full':''}"></i><i class="${full('pm')?'full':''}"></i></span></button>`;
   }).join('');
   document.getElementById('segAm').setAttribute('aria-pressed',state.sess==='am');
@@ -249,12 +309,14 @@ function stepCard(s,i,done,{inGuide=false}={}){
   if(s.opt) chips.unshift('<span class="pill">Optional read</span>');
   if(isR && hasVideo(r)) chips.push(`<span class="pill">${platform(r)} video</span>`);
   if(isR && !r.info) chips.push(`<span class="pill">Animated guide</span>`);
+  if(isR && r.gentle) chips.unshift(`<span class="pill ok">Gentle</span>`);
   return `<div class="card">
     <div class="head"><div class="ttl">${isR&&!inGuide?coverCanvas(s.key):''}<div><h3>${esc(r.t)}</h3>${isR?`<div class="by">${esc(r.cat)}</div>`:''}</div></div>
       ${inGuide?'':`<button class="check" data-check="${i}" aria-pressed="${!!done}" aria-label="Mark ${esc(r.t)} done">${CHECK}</button>`}</div>
     <div class="meta">${chips.join('')}</div>
     <p class="why">${esc(r.why)}</p>
     ${r.note?`<div class="note">${esc(r.note)}</div>`:''}
+    ${isR&&gentle&&hasVideo(r)&&GENTLER_THAN_VIDEO.includes(s.key)?`<div class="note soft">The video may show deeper versions of some moves. Follow the animated guide where they differ.</div>`:''}
     ${isR?movesList(s.key,r):`<ul class="cues">${r.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`}
     ${isR&&!inGuide?cardActions(s.key,r):''}
     ${isR?credit(r):''}
@@ -268,7 +330,7 @@ function cardActions(key,r){
     ${hasVideo(r)?`<a class="btn" href="${r.src.url}" target="_blank" rel="noopener">Open in ${platform(r)} ↗</a>`:''}</div>`;
 }
 function renderToday(){
-  const day=PLAN[state.day], list=steps(state.day,state.sess), done=getDone(state.day,state.sess);
+  const day=plan()[state.day], list=steps(state.day,state.sess), done=getDone(state.day,state.sess);
   const req=list.map((s,i)=>[s,i]).filter(([s])=>!s.opt), nDone=req.filter(([s,i])=>done[i]).length;
   const legs=getLegs(), isAm=state.sess==='am';
   let html=`<section class="intro">
@@ -292,10 +354,10 @@ function renderToday(){
 }
 
 /* ---------- Week ---------- */
-function shortName(s){return s.kind==='yours'?(s.key==='walk'?'Walk 30′':'Pranayama'):(s.legSlot!=null?'Strong legs 1′':s.r.t)+(s.opt?' (optional)':'');}
+function shortName(s){return s.kind==='yours'?(s.key==='walk'?'Walk 30′':s.key==='walkPm'?'Walk 15′':'Pranayama'):(s.legSlot!=null?'Strong legs 1′':s.r.t)+(s.opt?' (optional)':'');}
 function renderWeek(){
-  document.getElementById('view').innerHTML=`<p class="lede">Energising work sits in the mornings after your walk. Stretching and stress relief sit in the evenings, so you go to bed relaxed. Tap a day to open it.</p>
-  <div class="week">${WEEK_ORDER.map(i=>{const p=PLAN[i];return `<button class="wday ${i===todayIdx?'is-today':''}" data-goto="${i}">
+  document.getElementById('view').innerHTML=`<p class="lede">${gentle?'Gentle mode: short, easy mornings; your walk, stretching, stress relief and pranayama in the evening, finished before dinner.':'Energising work sits in the mornings after your walk. Stretching and stress relief sit in the evenings.'} Tap a day to open it.</p>
+  <div class="week">${WEEK_ORDER.map(i=>{const p=plan()[i];return `<button class="wday ${i===todayIdx?'is-today':''}" data-goto="${i}">
     <div class="wh"><h3>${p.name}</h3><span class="label">${i===todayIdx?'Today':''}</span></div>
     <div style="font-weight:700">${esc(p.theme)}</div>
     <div class="cols"><div class="a"><b>☀ Morning · ${total(steps(i,'am'))}′</b><ul>${steps(i,'am').map(s=>`<li>${esc(shortName(s))}</li>`).join('')}</ul></div>
@@ -305,15 +367,16 @@ function renderWeek(){
 /* ---------- Library ---------- */
 function whenUsed(key){
   if(key==='legs') return 'Every day · 3 times';
-  const out=[];WEEK_ORDER.forEach(i=>['am','pm'].forEach(se=>{if(steps(i,se).some(s=>s.key===key))out.push(PLAN[i].name.slice(0,3)+' '+(se==='am'?'AM':'PM'));}));
+  const out=[];WEEK_ORDER.forEach(i=>['am','pm'].forEach(se=>{if(steps(i,se).some(s=>s.key===key))out.push(plan()[i].name.slice(0,3)+' '+(se==='am'?'AM':'PM'));}));
   return out.join(' · ');
 }
 function renderLibrary(){
   const cats=[...new Set(Object.values(RT).map(r=>r.cat))];
   const view=document.getElementById('view');
-  view.innerHTML=`<p class="lede">All ${Object.keys(RT).length} routines, grouped by what they do. Each plays your saved video from its creator, with an animated, voice-guided version as backup.</p>`+
+  view.innerHTML=`<p class="lede">All ${Object.keys(RT).length} routines, grouped by what they do. Most play your saved video from its creator, with an animated, voice-guided version as backup.${gentle?' Gentle mode is on: routines marked paused are left out of the week for now.':''}</p>`+
   cats.map(c=>`<section class="lib"><h2>${esc(c)}</h2><div class="libgrp">${Object.entries(RT).filter(([k,r])=>r.cat===c).map(([k,r])=>`
-    <div class="libitem"><div class="head"><div class="ttl">${coverCanvas(k)}<div><h3>${esc(r.t)}</h3><div class="sched">${whenUsed(k)}</div></div></div><span class="pill">${r.m}′</span></div>
+    <div class="libitem ${gentle&&PAUSED[k]?'paused':''}"><div class="head"><div class="ttl">${coverCanvas(k)}<div><h3>${esc(r.t)}</h3><div class="sched">${gentle&&PAUSED[k]?'Paused in gentle mode':whenUsed(k)||'Not in this week’s plan'}</div></div></div><span class="pill ${r.gentle?'ok':''}">${r.gentle?'Gentle · ':''}${r.m}′</span></div>
+    ${gentle&&PAUSED[k]?`<div class="note">Paused in gentle mode. ${esc(PAUSED[k])}</div>`:''}
     ${movesList(k,r)}
     ${cardActions(k,r)}${credit(r)}</div>`).join('')}</div></section>`).join('');
   drawCovers(view);
@@ -322,18 +385,27 @@ function renderLibrary(){
 /* ---------- Guide ---------- */
 function renderGuide(){
   document.getElementById('view').innerHTML=`<div class="guide">
+  <section><h2>Gentle mode</h2>
+    <p><b>${gentle?'On':'Off'}.</b> ${gentle?'The week leaves out head-down poses (forward folds, downward dog, Surya Namaskar), cobra and other belly-pressure poses, floor planks, deep squats and fast high-effort rounds. Child’s pose is done with the head up on pillows, and lying rests use a wedge. Walk and pranayama are in the evening.':'You are seeing the full original week, including the routines gentle mode pauses.'}</p>
+    <p>Ask your doctor before turning it off.</p>
+    <div class="actions"><button class="btn ${gentle?'':'primary'}" id="toggleGentle">${gentle?'Switch to the full week':'Turn gentle mode back on'}</button></div></section>
   <section><h2>How each day flows</h2>
-    <ol><li><b>In bed:</b> wake-up stretches, plus steady standing on Tuesday and Friday.</li>
+    ${gentle?`<ol><li><b>In bed:</b> wake-up stretches, plus steady standing on Tuesday and Friday. Sit on the bed edge before standing.</li>
+    <li><b>Morning block:</b> 2–3 short routines, a 30-second breathing pause between each, strong legs set 1, and the VOR drill on Mon, Thu and Sat.</li>
+    <li><b>Evening:</b> your paced walk, legs set 3, neck, shoulders and hips, stress relief, then pranayama. Finish before dinner.</li>
+    <li><b>Meals:</b> no yoga within 2–3 hours after eating.</li>
+    <li><b>Pacing:</b> stop at 80%, even on good days. Never hold your breath.</li></ol>`
+    :`<ol><li><b>In bed:</b> wake-up stretches, plus steady standing on Tuesday and Friday.</li>
     <li><b>Water, then your 30-minute walk.</b> It warms you up for everything after.</li>
     <li><b>Main block:</b> 2–3 routines, with a 30-second breathing pause between each.</li>
     <li><b>Strong legs</b> set 1, and the VOR focus drill on Mon, Thu and Sat.</li>
     <li><b>Pranayama last,</b> when the body is warm and settled.</li>
-    <li><b>Evening:</b> legs set 3, then neck, shoulders and hips, ending with stress relief before bed.</li></ol></section>
+    <li><b>Evening:</b> legs set 3, then neck, shoulders and hips, ending with stress relief before bed.</li></ol>`}</section>
   <section><h2>The weekly rhythm</h2>
     <ul><li>Lymph flow on <b>Sunday and Wednesday</b>, as you planned.</li>
-    <li>One harder strength morning (<b>Thursday</b>), with lighter days either side.</li>
+    <li>${gentle?'Gentle strength on <b>Thursday</b>: wall and chair versions only.':'One harder strength morning (<b>Thursday</b>), with lighter days either side.'}</li>
     <li>Neck and hip work every evening, rotating so it stays fresh.</li>
-    <li>Saturday teaches Surya Namaskar one pose at a time.</li></ul></section>
+    <li>${gentle?'Saturday has the gentle yoga flow. Surya Namaskar is paused for now.':'Saturday teaches Surya Namaskar one pose at a time.'}</li></ul></section>
   <section><h2>Using the player</h2>
     <p>Every routine has your saved video. It also has an animated version with a timer. A voice coach names each move and its cue, tells you when to switch sides, and beeps for the last three seconds. Tap 🔊 to mute it. The screen stays awake while a routine plays.</p>
     <p><b>Guided mode</b> walks you through the whole morning or evening, showing each video in turn. Switch any step to the animated guide and it moves on by itself when the routine ends.</p></section>
@@ -411,7 +483,7 @@ function renderGuided(){
       <div class="gfoot"><button class="btn" id="gBack" ${G.i===0?'disabled':''}>← Back</button>
       <button class="startbtn" id="gNext">${G.i===n-1?'Finish ✓':(isPlay?'Skip · next →':'Done · next →')}</button></div>`;
     if(isPlay) gPlayer=new Player(el.querySelector('#gPlayer'),s.key,{onDone:()=>setTimeout(()=>{ if(G&&G.list[G.i]===s){ G.anim=false; advanceGuided(); } },2500)});
-    if(s.kind==='yours') say(s.key==='walk'?'Time for your walk. Drink a glass of water first.':'Time for your pranayama. Sit tall and settle in.');
+    if(s.kind==='yours') say(s.key.startsWith('walk')?'Time for your walk. Drink a glass of water first.':'Time for your pranayama. Sit tall and settle in.');
     el.querySelector('#gBack').onclick=()=>{if(G.i>0){G.i--;G.phase='step';G.anim=false;renderGuided();}};
     el.querySelector('#gNext').onclick=()=>{G.anim=false;advanceGuided();};
     const sw=el.querySelector('#gSwap'); if(sw) sw.onclick=()=>{G.anim=!G.anim;renderGuided();};
@@ -454,6 +526,7 @@ document.addEventListener('click',e=>{
   else if(t.dataset.leg!=null){const i=+t.dataset.leg;setLeg(i,!getLegs()[i]);render();}
   else if(t.dataset.goto!=null){state.day=+t.dataset.goto;state.tab='today';render();window.scrollTo(0,0);}
   else if(t.id==='startGuided'){startGuided();}
+  else if(t.id==='toggleGentle'){gentle=!gentle;store.set('gentle',gentle);render();}
 });
 document.addEventListener('toggle',e=>{ if(e.target.matches?.('details.movelist')) drawThumbs(e.target); },true);
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&(G||modalPlayer)) keepAwake(); });

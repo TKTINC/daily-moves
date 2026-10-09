@@ -81,10 +81,14 @@ s('singleHug', 'hook', {l1:205,s1:105,ft1:190,a1:135,f1:150,a2:135,f2:150,l2:90,
 s('bridge', null, {t:-65,h:-25,l1:115,s1:-10,ft1:90,l2:115,s2:-10,ft2:90,a1:92,f1:90,a2:92,f2:90});
 s('bridgeMarch1', 'bridge', {l1:160,s1:100,ft1:190});
 s('bridgeMarch2', 'bridge', {l2:160,s2:100,ft2:190});
-s('legsUp', 'supine', {l1:178,s1:178,l2:180,s2:180,ft1:270,ft2:270});
+s('legsUp', 'supine', {t:-112,l1:178,s1:178,l2:180,s2:180,ft1:270,ft2:270,a1:70,f1:70,a2:70,f2:70});
 s('figure4', 'hook', {l1:160,s1:80,ft1:170});
 s('figure4Deep', 'hook', {l1:175,s1:90,ft1:180,l2:155,s2:-10});
 s('rest', 'supine', {a1:80,f1:80,a2:80,f2:80});
+s('restUp', 'supine', {t:-112,a1:70,f1:110,a2:70,f2:110});
+s('restUpIn', 'restUp', {br:1.03,c:-.06});
+s('childUp', null, {t:112,h:15,c:.1,l1:58,s1:-90,l2:58,s2:-90,ft1:-90,ft2:-90,a1:5,f1:92,a2:5,f2:92});
+s('childUpIn', 'childUp', {br:1.03,c:.16});
 s('restIn', 'rest', {br:1.03,c:-.08});
 s('longSit', null, {t:178,l1:90,s1:90,l2:90,s2:90,ft1:180,ft2:180,a1:-8,f1:10,a2:-8,f2:10});
 s('seatedFold', 'longSit', {t:115,h:-10,c:.4,a1:95,f1:95,a2:95,f2:95});
@@ -205,7 +209,11 @@ const A = {
   seatedFold:{v:'side',mat:1,k:[['longSit',2,1],['seatedFold',2.5,3]]},
   kneeRock:{v:'side',mat:1,k:[['kneeHug',1.2,.2],['kneeHugRock',1.2,.2]]},
   rest:{v:'side',mat:1,k:[['restIn',4,.5],['rest',5,.5]]},
-  legsUp:{v:'side',mat:1,wallAt:'feet',k:[['legsUp',3,.5],['legsUp',3,.5]]},
+  legsUp:{v:'side',mat:1,wedge:1,wallAt:'feet',k:[['legsUp',3,.5],['legsUp',3,.5]]},
+  restUp:{v:'side',mat:1,wedge:1,k:[['restUpIn',4,.5],['restUp',5,.5]]},
+  childUp:{v:'side',mat:1,pillow:1,k:[['childUp',2.5,.5],['childUpIn',3,.5]]},
+  halfSquatReach:{v:'side',k:[['halfSquat',1,.2],['armsUp',1,.3]]},
+  wallPlank:{v:'side',wall:1,k:[['wallOut',1,3],['wallOut',1,3]]},
   figure4:{v:'side',mat:1,k:[['hook',1.5,.5],['figure4',1.5,1],['figure4Deep',1.5,3]],side:1},
   hinge:{v:'side',k:[['hingeUp',1.2,.2],['hingeDown',1.4,.4]]},
   armsBack:{v:'side',k:[['stand',1.5,.5],['armsBack',2,3]]},
@@ -311,6 +319,9 @@ function frameOf(anim){
   if(anim.wall){ props.wall=Math.max(J0.w1[0],J0.w2[0])+.1; x1=Math.max(x1,props.wall+.1); }
   if(anim.wallAt==='feet'){ props.wall=J0.t1[0]+.25; x1=Math.max(x1,props.wall+.1); }
   if(anim.door){ props.wall=J0.sh[0]-.45; x0=Math.min(x0,props.wall-.1); }
+  const g=p=>p[1]-J0.low-.085;
+  if(anim.wedge){ props.wedge=[[J0.hip[0]+.05,0],[J0.sh[0]-.3,0],[J0.sh[0]-.3,g(J0.sh)+.14]]; x0=Math.min(x0,J0.sh[0]-.35); }
+  if(anim.pillow){ props.pillow={x:J0.e1[0],top:g(J0.e1)+.1}; }
   if(anim.target && anim.v==='side'){ props.target=[J0.head[0]+.85, J0.eye[1]]; x1=Math.max(x1,J0.head[0]+1); }
   if(anim.circle){ y0=Math.min(y0,-3.3); }
   return anim._box={x0,x1,y0:Math.min(y0,-.2),y1:0,props};
@@ -347,6 +358,8 @@ function draw(ctx, W, H, anim, tau, opts={}){
   if(P.chair){ const [hx,hy]=P.chair; const sy=hy+.11;
     ctx.beginPath(); ctx.moveTo(hx-.32,sy); ctx.lineTo(hx+.28,sy); ctx.moveTo(hx-.28,sy); ctx.lineTo(hx-.28,0); ctx.moveTo(hx+.24,sy); ctx.lineTo(hx+.24,0);
     ctx.moveTo(hx-.32,sy); ctx.lineTo(hx-.36,sy-.9); ctx.stroke(); }
+  if(P.wedge){ ctx.fillStyle=colors.soft; ctx.beginPath(); P.wedge.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.closePath(); ctx.fill(); ctx.lineWidth=.03; ctx.stroke(); }
+  if(P.pillow && P.pillow.top<-.02){ ctx.fillStyle=colors.soft; roundRect(ctx,P.pillow.x-.3,P.pillow.top,.6,-P.pillow.top,.06); ctx.fill(); ctx.lineWidth=.03; ctx.stroke(); }
   if(P.wall!=null){ ctx.lineWidth=.08; ctx.beginPath(); ctx.moveTo(P.wall,0); ctx.lineTo(P.wall,-3.1); ctx.stroke(); }
   // figure
   const p=Object.assign({},poseAt(anim,tau));
