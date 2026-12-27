@@ -114,7 +114,7 @@ const store = {
 const now=new Date(), todayIdx=now.getDay(), WEEK_ORDER=[1,2,3,4,5,6,0];
 let gentle=store.get('gentle',true);
 const plan=()=>gentle?PLAN_GENTLE:PLAN_FULL;
-let state={day:todayIdx, sess:now.getHours()<15?'am':'pm', tab:'today'};
+let state={day:todayIdx, sess:now.getHours()<15?'am':'pm', tab:'home'};
 function dateFor(dayIdx){ const d=new Date(now); d.setDate(d.getDate()+((dayIdx+6)%7)-((todayIdx+6)%7));
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 const doneKey=(day,sess)=>'done:'+dateFor(day)+':'+sess;
@@ -283,10 +283,10 @@ class Player{
 
 /* ---------- Header ---------- */
 function renderHeader(){
-  document.body.classList.toggle('evening',state.sess==='pm');
-  document.getElementById('dayTitle').textContent = state.tab==='today' ? plan()[state.day].name : {week:'This week',library:'All routines',guide:'Guide'}[state.tab];
-  const d=new Date(dateFor(state.day)+'T12:00:00');
-  document.getElementById('dateLabel').textContent = state.tab==='today' ? d.toLocaleDateString(undefined,{day:'numeric',month:'short'}) : '';
+  document.body.classList.toggle('evening',state.sess==='pm'&&state.tab!=='home');
+  document.getElementById('dayTitle').textContent = state.tab==='today' ? plan()[state.day].name : {home:'Daily 30',week:'Old week plan',library:'All routines',guide:'Guide'}[state.tab];
+  const d=state.tab==='home'?new Date():new Date(dateFor(state.day)+'T12:00:00');
+  document.getElementById('dateLabel').textContent = state.tab==='today'||state.tab==='home' ? d.toLocaleDateString(undefined,{day:'numeric',month:'short'}) : '';
   const days=document.getElementById('days');
   document.querySelector('.seg').hidden = days.hidden = state.tab!=='today';
   days.innerHTML = WEEK_ORDER.map(i=>{
@@ -297,7 +297,7 @@ function renderHeader(){
   }).join('');
   document.getElementById('segAm').setAttribute('aria-pressed',state.sess==='am');
   document.getElementById('segPm').setAttribute('aria-pressed',state.sess==='pm');
-  document.querySelectorAll('nav.tabs button').forEach(b=>{ if(b.dataset.tab===state.tab) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('nav.tabs button').forEach(b=>{ if(b.dataset.tab===(state.tab==='week'?'today':state.tab)) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
 }
 
 /* ---------- Today ---------- */
@@ -333,7 +333,9 @@ function renderToday(){
   const day=plan()[state.day], list=steps(state.day,state.sess), done=getDone(state.day,state.sess);
   const req=list.map((s,i)=>[s,i]).filter(([s])=>!s.opt), nDone=req.filter(([s,i])=>done[i]).length;
   const legs=getLegs(), isAm=state.sess==='am';
-  let html=`<section class="intro">
+  let html=`<div class="card"><p class="why">Daily 30 has replaced this plan. It’s kept here for reference. Do one or the other on a day, not both.</p>
+    <div class="actions"><button class="btn primary" data-tab="home">Go to Daily 30</button><button class="btn" data-tab="week">See the whole week</button></div></div>
+  <section class="intro">
     <span class="label">${isAm?'Morning':'Evening'} · ${esc(day.theme)}</span>
     <h2>${isAm?day.amNote:day.pmNote}</h2>
     <div class="meta"><span class="pill accent">About ${total(list)} min</span>
@@ -385,11 +387,16 @@ function renderLibrary(){
 /* ---------- Guide ---------- */
 function renderGuide(){
   document.getElementById('view').innerHTML=`<div class="guide">
-  <section><h2>Gentle mode</h2>
+  <section><h2>Daily 30</h2>
+    <p>This is your main routine: one guided video a day. It replaces the old weekly plan.</p>
+    <ul><li><b>Days 1–3:</b> level 1, about ${d30Mins(1)} minutes.</li><li><b>Days 4–7:</b> level 2, about ${d30Mins(2)} minutes.</li><li><b>Week 2 on:</b> level 3, the full 30 minutes.</li></ul>
+    <p>Move up only if you felt fine that day and the next morning. The day is ticked by itself when the video ends. Don’t do it straight after a meal, and leave a gap between it and your walk at first.</p>
+    <p>Levels and ticks are stored only on this device.</p></section>
+  <section><h2>Old plan: gentle mode</h2>
     <p><b>${gentle?'On':'Off'}.</b> ${gentle?'The week leaves out head-down poses (forward folds, downward dog, Surya Namaskar), cobra and other belly-pressure poses, floor planks, deep squats and fast high-effort rounds. Child’s pose is done with the head up on pillows, and lying rests use a wedge. Walk and pranayama are in the evening.':'You are seeing the full original week, including the routines gentle mode pauses.'}</p>
     <p>Ask your doctor before turning it off.</p>
     <div class="actions"><button class="btn ${gentle?'':'primary'}" id="toggleGentle">${gentle?'Switch to the full week':'Turn gentle mode back on'}</button></div></section>
-  <section><h2>How each day flows</h2>
+  <section><h2>Old plan: how each day flows</h2>
     ${gentle?`<ol><li><b>In bed:</b> wake-up stretches, plus steady standing on Tuesday and Friday. Sit on the bed edge before standing.</li>
     <li><b>Morning block:</b> 2–3 short routines, a 30-second breathing pause between each, strong legs set 1, and the VOR drill on Mon, Thu and Sat.</li>
     <li><b>Evening:</b> your paced walk, legs set 3, neck, shoulders and hips, stress relief, then pranayama. Finish before dinner.</li>
@@ -401,12 +408,12 @@ function renderGuide(){
     <li><b>Strong legs</b> set 1, and the VOR focus drill on Mon, Thu and Sat.</li>
     <li><b>Pranayama last,</b> when the body is warm and settled.</li>
     <li><b>Evening:</b> legs set 3, then neck, shoulders and hips, ending with stress relief before bed.</li></ol>`}</section>
-  <section><h2>The weekly rhythm</h2>
+  <section><h2>Old plan: the weekly rhythm</h2>
     <ul><li>Lymph flow on <b>Sunday and Wednesday</b>, as you planned.</li>
     <li>${gentle?'Gentle strength on <b>Thursday</b>: wall and chair versions only.':'One harder strength morning (<b>Thursday</b>), with lighter days either side.'}</li>
     <li>Neck and hip work every evening, rotating so it stays fresh.</li>
     <li>${gentle?'Saturday has the gentle yoga flow. Surya Namaskar is paused for now.':'Saturday teaches Surya Namaskar one pose at a time.'}</li></ul></section>
-  <section><h2>Using the player</h2>
+  <section><h2>Old plan: using the player</h2>
     <p>Every routine has your saved video. It also has an animated version with a timer. A voice coach names each move and its cue, tells you when to switch sides, and beeps for the last three seconds. Tap 🔊 to mute it. The screen stays awake while a routine plays.</p>
     <p><b>Guided mode</b> walks you through the whole morning or evening, showing each video in turn. Switch any step to the animated guide and it moves on by itself when the routine ends.</p></section>
   <section><h2>Safety first</h2>
@@ -417,7 +424,7 @@ function renderGuide(){
     <li>This app is general guidance, not medical advice.</li></ul></section>
   <section><h2>Add to your iPhone home screen</h2>
     <ol><li>Open this app’s web address in <b>Safari</b>.</li><li>Tap <b>Share</b> (the square with an arrow).</li>
-    <li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open it from the sunrise icon. It runs full screen and works offline.</li></ol></section>
+    <li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open it from the sunrise icon. It runs full screen. To use Daily 30 without internet, tap “Save for offline” on its page first.</li></ol></section>
   <section><h2>About the routines</h2>
     <p>Each routine plays the reel you saved, straight from its creator through Instagram’s or Facebook’s own player, credited on every card. The videos need internet. The animated, voice-guided versions and the tips are made for this app; they work offline and cover the one reel that has been removed.</p></section>
   </div>`;
@@ -512,7 +519,7 @@ function showFinish(){
 /* ---------- Render + events ---------- */
 function render(){
   renderHeader();
-  ({today:renderToday,week:renderWeek,library:renderLibrary,guide:renderGuide})[state.tab]();
+  ({home:renderD30,today:renderToday,week:renderWeek,library:renderLibrary,guide:renderGuide})[state.tab]();
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('button'); if(!t||t.closest('#guided')||t.closest('#modal'))return;

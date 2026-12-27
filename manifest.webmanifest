@@ -1,7 +1,7 @@
 {
   "name": "Daily Moves",
   "short_name": "Daily Moves",
-  "description": "Weekly morning and evening movement routine with your saved videos.",
+  "description": "A guided 30-minute daily movement video, with three levels.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
